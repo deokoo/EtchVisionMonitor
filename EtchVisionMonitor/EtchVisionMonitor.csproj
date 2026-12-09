@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 本机私有配置（含海康 SDK 路径），不纳入版本库；参见 README -->
+  <Import Project="local.props" Condition="Exists('local.props')" />
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>EtchVisionMonitor</RootNamespace>
+    <AssemblyName>EtchVisionMonitor</AssemblyName>
+    <ApplicationTitle>EtchVisionMonitor - 等离子刻蚀过程监控</ApplicationTitle>
+    <!-- SDK 路径优先级：local.props / -p:HikSdkDir=... / 环境变量 HIKVISION_SDK_DIR -->
+    <HikSdkDir Condition="'$(HikSdkDir)' == '' and '$(HIKVISION_SDK_DIR)' != ''">$(HIKVISION_SDK_DIR)</HikSdkDir>
+  </PropertyGroup>
+
+  <!-- 海康 SDK 为 x64 原生库，且 HCNetSDKCom 文件夹必须与 HCNetSDK.dll / HCCore.dll 同级，
+       因此构建后把整个 SDK 库文件目录复制到输出目录。可用 /p:HikSdkDir=... 覆盖路径。 -->
+  <Target Name="CopyHikvisionSdk" AfterTargets="Build" Condition="Exists('$(HikSdkDir)')">
+    <ItemGroup>
+      <HikSdkFiles Include="$(HikSdkDir)\**\*.*"
+                   Exclude="$(HikSdkDir)\*.exe;$(HikSdkDir)\*.lib;$(HikSdkDir)\ReadMe.txt" />
+      <HikLegacySsl Include="$(HikSdkDir)\ClientDemoDll\libcrypto-1_1-x64.dll;$(HikSdkDir)\ClientDemoDll\libssl-1_1-x64.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(HikSdkFiles)"
+          DestinationFiles="@(HikSdkFiles->'$(TargetDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(HikLegacySsl)" DestinationFolder="$(TargetDir)"
+          SkipUnchangedFiles="true" Condition="'@(HikLegacySsl)' != ''" />
+  </Target>
+
+  <!-- 自包含发布(publish)时，同样把海康 SDK 复制到发布目录 -->
+  <Target Name="CopyHikvisionSdkToPublish" AfterTargets="Publish" Condition="Exists('$(HikSdkDir)') and '$(PublishDir)' != ''">
+    <ItemGroup>
+      <HikPubFiles Include="$(HikSdkDir)\**\*.*"
+                   Exclude="$(HikSdkDir)\*.exe;$(HikSdkDir)\*.lib;$(HikSdkDir)\ReadMe.txt" />
+      <HikPubLegacySsl Include="$(HikSdkDir)\ClientDemoDll\libcrypto-1_1-x64.dll;$(HikSdkDir)\ClientDemoDll\libssl-1_1-x64.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(HikPubFiles)"
+          DestinationFiles="@(HikPubFiles->'$(PublishDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(HikPubLegacySsl)" DestinationFolder="$(PublishDir)"
+          SkipUnchangedFiles="true" Condition="'@(HikPubLegacySsl)' != ''" />
+  </Target>
+
+</Project>
