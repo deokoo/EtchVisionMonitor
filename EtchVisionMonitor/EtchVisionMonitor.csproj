@@ -46,4 +46,9 @@
           SkipUnchangedFiles="true" Condition="'@(HikPubLegacySsl)' != ''" />
   </Target>
 
+  <!-- 未配置 SDK 时给出明确构建警告，避免生成一个运行时找不到 DLL 的程序 -->
+  <Target Name="WarnMissingHikSdk" AfterTargets="Build" Condition="'$(HikSdkDir)' == '' or !Exists('$(HikSdkDir)')">
+    <Warning Text="未找到海康 SDK 目录(HikSdkDir='$(HikSdkDir)')。程序可以编译，但运行时将提示找不到 HCNetSDK.dll。请复制 EtchVisionMonitor/local.props.example 为 local.props 并设置 HikSdkDir，或使用 /p:HikSdkDir=... 。" />
+  </Target>
+
 </Project>

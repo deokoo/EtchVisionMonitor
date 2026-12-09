@@ -76,6 +76,7 @@ set HIKVISION_SDK_DIR=D:\SDK\HCNetSDK\库文件
 
 | 现象 | 处理 |
 | --- | --- |
+| 启动弹窗“未找到海康 SDK 运行库 / 找不到 HCNetSDK.dll” | 先完整解压压缩包再运行，不要直接在压缩包内双击 exe；确认 `HCNetSDK.dll`、`HCCore.dll`、`HCNetSDKCom` 与 exe 同级；自行编译时配置 `local.props` 后重新生成 |
 | 日志出现错误码 3（SDK 未初始化） | 检查输出目录是否有 `HCNetSDK.dll`、`HCCore.dll` 及 `HCNetSDKCom` 文件夹 |
 | 错误码 7（连接失败） | 核对 IP/端口、网线、相机是否已上线 |
 | 错误码 1（用户名密码错误） | 核对设备用户名密码；注意设备是否被锁定 |

@@ -49,8 +49,30 @@ public partial class MainWindow : Window
         _clockTimer.Start();
 
         SetupBrightnessTimer();
+
+        if (!CheckSdkRuntimePresent()) return;
+
         _logger.Info("软件启动，正在初始化海康 SDK...");
         InitializeSdk();
+    }
+
+    /// <summary>启动自检：确认运行目录里有 HCNetSDK.dll，避免出现含糊的“找不到 DLL”。</summary>
+    private bool CheckSdkRuntimePresent()
+    {
+        string dll = Path.Combine(AppContext.BaseDirectory, "HCNetSDK.dll");
+        if (File.Exists(dll)) return true;
+
+        string message =
+            "未找到海康 SDK 运行库：\n" + dll + "\n\n" +
+            "请确认：\n" +
+            "1. 已将程序压缩包完整解压到本地文件夹后再运行，不要直接在压缩包内双击 exe；\n" +
+            "2. HCNetSDK.dll、HCCore.dll 和 HCNetSDKCom 文件夹必须与 EtchVisionMonitor.exe 在同一目录；\n" +
+            "3. 若是自行编译，请把 local.props.example 复制为 local.props，配置 HikSdkDir 后重新生成。";
+
+        _logger.Error("未找到 HCNetSDK.dll，运行目录：" + AppContext.BaseDirectory);
+        StatusMessageText.Text = "缺少海康 SDK 运行库，无法初始化";
+        System.Windows.MessageBox.Show(this, message, "缺少海康 SDK 运行库", MessageBoxButton.OK, MessageBoxImage.Error);
+        return false;
     }
 
     private async void InitializeSdk()
@@ -62,8 +84,21 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            _logger.Error(ex.Message);
-            StatusMessageText.Text = "SDK 初始化失败，请检查 SDK 目录后重启软件";
+            if (ex is DllNotFoundException || ex.InnerException is DllNotFoundException)
+            {
+                _logger.Error("加载 HCNetSDK.dll 失败：" + ex.Message);
+                StatusMessageText.Text = "SDK DLL 加载失败";
+                System.Windows.MessageBox.Show(this,
+                    "无法加载 HCNetSDK.dll 或其依赖项。\n\n运行目录：\n" + AppContext.BaseDirectory +
+                    "\n\n请确认该目录中存在 HCNetSDK.dll、HCCore.dll 和 HCNetSDKCom 文件夹。\n" +
+                    "如果是从压缩包直接双击运行，请先完整解压。",
+                    "SDK 加载失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            else
+            {
+                _logger.Error(ex.Message);
+                StatusMessageText.Text = "SDK 初始化失败，请检查 SDK 目录后重启软件";
+            }
         }
         finally
         {
