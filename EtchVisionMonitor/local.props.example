@@ -1,7 +1,0 @@
-<Project>
-  <!-- 复制本文件为 local.props，并把路径改成你本机海康 SDK 的“库文件”目录。
-       local.props 已被 .gitignore 排除，不会提交。 -->
-  <PropertyGroup>
-    <HikSdkDir>D:\HCNetSDK\库文件</HikSdkDir>
-  </PropertyGroup>
-</Project>

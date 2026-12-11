@@ -1,8 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- 本机私有配置（含海康 SDK 路径），不纳入版本库；参见 README -->
-  <Import Project="local.props" Condition="Exists('local.props')" />
-
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net6.0-windows</TargetFramework>
@@ -13,8 +10,10 @@
     <RootNamespace>EtchVisionMonitor</RootNamespace>
     <AssemblyName>EtchVisionMonitor</AssemblyName>
     <ApplicationTitle>EtchVisionMonitor - 等离子刻蚀过程监控</ApplicationTitle>
-    <!-- SDK 路径优先级：local.props / -p:HikSdkDir=... / 环境变量 HIKVISION_SDK_DIR -->
+    <!-- SDK 库文件已随工程放在 HikSdk 目录，编译/发布时自动复制到 bin。
+         优先级：local.props / -p:HikSdkDir=... / 环境变量 / 工程内 HikSdk -->
     <HikSdkDir Condition="'$(HikSdkDir)' == '' and '$(HIKVISION_SDK_DIR)' != ''">$(HIKVISION_SDK_DIR)</HikSdkDir>
+    <HikSdkDir Condition="'$(HikSdkDir)' == ''">$(MSBuildThisFileDirectory)HikSdk</HikSdkDir>
   </PropertyGroup>
 
   <!-- 海康 SDK 为 x64 原生库，且 HCNetSDKCom 文件夹必须与 HCNetSDK.dll / HCCore.dll 同级，
@@ -48,7 +47,7 @@
 
   <!-- 未配置 SDK 时给出明确构建警告，避免生成一个运行时找不到 DLL 的程序 -->
   <Target Name="WarnMissingHikSdk" AfterTargets="Build" Condition="'$(HikSdkDir)' == '' or !Exists('$(HikSdkDir)')">
-    <Warning Text="未找到海康 SDK 目录(HikSdkDir='$(HikSdkDir)')。程序可以编译，但运行时将提示找不到 HCNetSDK.dll。请复制 EtchVisionMonitor/local.props.example 为 local.props 并设置 HikSdkDir，或使用 /p:HikSdkDir=... 。" />
+    <Warning Text="未找到海康 SDK 目录(HikSdkDir='$(HikSdkDir)')。程序可以编译，但运行时将提示找不到 HCNetSDK.dll。请确认工程内 EtchVisionMonitor/HikSdk 目录完整，或使用 /p:HikSdkDir=... 指定。" />
   </Target>
 
 </Project>

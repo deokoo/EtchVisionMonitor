@@ -37,25 +37,18 @@ dotnet build EtchVisionMonitor/EtchVisionMonitor.csproj -c Release
 
 输出目录：`EtchVisionMonitor\bin\Release\net6.0-windows\`
 
-SDK 库目录通过本机私有配置指定（避免把本机路径提交到仓库）：
+海康 SDK 库文件已**随工程一起放在 `EtchVisionMonitor/HikSdk/` 目录**（约 82 MB，含 `HCNetSDK.dll`、`HCCore.dll`、`HCNetSDKCom` 等全部组件）。
 
-1. 复制 `EtchVisionMonitor/local.props.example` 为 `EtchVisionMonitor/local.props`
-2. 把 `HikSdkDir` 改成本机海康 SDK 的“库文件”目录
+**无需任何本机配置**——直接编译即可，构建/发布时会自动把 `HikSdk` 下的全部 DLL 及 `HCNetSDKCom` 文件夹复制到输出目录（bin），并把 `ClientDemoDll` 下的 OpenSSL 1.1 DLL 也复制到根目录。换任何电脑克隆本仓库都能直接编译运行。
 
-```xml
-<PropertyGroup>
-  <HikSdkDir>D:\SDK\HCNetSDK\库文件</HikSdkDir>
-</PropertyGroup>
-```
-
-也可以用命令行参数或环境变量覆盖：
+仅在需要使用其他版本 SDK 时才覆盖路径（命令行参数或环境变量）：
 
 ```bash
 dotnet build EtchVisionMonitor/EtchVisionMonitor.csproj -c Release /p:HikSdkDir="D:\SDK\HCNetSDK\库文件"
 set HIKVISION_SDK_DIR=D:\SDK\HCNetSDK\库文件
 ```
 
-构建后会自动将 SDK 目录下所有 DLL 及 `HCNetSDKCom` 文件夹复制到输出目录，并把 `ClientDemoDll` 下的 OpenSSL 1.1 DLL 也复制到根目录，无需手工拷贝。
+（`local.props` 方式仍然支持：在工程目录放一个 `local.props` 文件并设置 `HikSdkDir` 即可固定本机覆盖路径。）
 
 ## 部署到工控机
 
@@ -76,7 +69,7 @@ set HIKVISION_SDK_DIR=D:\SDK\HCNetSDK\库文件
 
 | 现象 | 处理 |
 | --- | --- |
-| 启动弹窗“未找到海康 SDK 运行库 / 找不到 HCNetSDK.dll” | 先完整解压压缩包再运行，不要直接在压缩包内双击 exe；确认 `HCNetSDK.dll`、`HCCore.dll`、`HCNetSDKCom` 与 exe 同级；自行编译时配置 `local.props` 后重新生成 |
+| 启动弹窗“未找到海康 SDK 运行库 / 找不到 HCNetSDK.dll” | 先完整解压压缩包再运行，不要直接在压缩包内双击 exe；确认 `HCNetSDK.dll`、`HCCore.dll`、`HCNetSDKCom` 与 exe 同级；自行编译时确认工程内 `HikSdk` 目录完整后重新生成 |
 | 日志出现错误码 3（SDK 未初始化） | 检查输出目录是否有 `HCNetSDK.dll`、`HCCore.dll` 及 `HCNetSDKCom` 文件夹 |
 | 错误码 7（连接失败） | 核对 IP/端口、网线、相机是否已上线 |
 | 错误码 1（用户名密码错误） | 核对设备用户名密码；注意设备是否被锁定 |

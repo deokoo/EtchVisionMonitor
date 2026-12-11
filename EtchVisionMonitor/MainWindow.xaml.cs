@@ -67,7 +67,7 @@ public partial class MainWindow : Window
             "请确认：\n" +
             "1. 已将程序压缩包完整解压到本地文件夹后再运行，不要直接在压缩包内双击 exe；\n" +
             "2. HCNetSDK.dll、HCCore.dll 和 HCNetSDKCom 文件夹必须与 EtchVisionMonitor.exe 在同一目录；\n" +
-            "3. 若是自行编译，请把 local.props.example 复制为 local.props，配置 HikSdkDir 后重新生成。";
+            "3. 若是自行编译，请确认工程内 HikSdk 目录完整，重新生成即可。";
 
         _logger.Error("未找到 HCNetSDK.dll，运行目录：" + AppContext.BaseDirectory);
         StatusMessageText.Text = "缺少海康 SDK 运行库，无法初始化";
