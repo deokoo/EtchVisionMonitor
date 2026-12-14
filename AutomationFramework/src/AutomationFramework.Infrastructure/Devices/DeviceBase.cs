@@ -10,7 +10,7 @@ namespace AutomationFramework.Infrastructure.Devices;
 /// <summary>
 /// 所有设备实现的统一基类，负责通用属性、生命周期状态与状态变化事件。
 /// </summary>
-public abstract class DeviceBase : IDevice
+public abstract class DeviceBase : IDevice, IRuntimeModeDevice
 {
     private readonly IFrameworkLogger? _logger;
     private bool _disposed;
@@ -221,7 +221,7 @@ public abstract class DeviceBase : IDevice
     }
 
     /// <summary>由工厂应用运行时模式覆盖。</summary>
-    internal void ApplyMode(DeviceMode mode)
+    public void ApplyMode(DeviceMode mode)
     {
         if (Mode == mode)
         {

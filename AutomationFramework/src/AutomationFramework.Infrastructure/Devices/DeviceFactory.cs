@@ -54,9 +54,9 @@ public sealed class DeviceFactory : IDeviceFactory
         }
 
         var device = created.Value;
-        if (device is DeviceBase deviceBase)
+        if (device is IRuntimeModeDevice modeDevice)
         {
-            deviceBase.ApplyMode(mode);
+            modeDevice.ApplyMode(mode);
         }
         return Task.FromResult(Result<IDevice>.Ok(device, $"已创建 {configuration.Category} 设备 {device.Id}"));
     }
@@ -75,6 +75,15 @@ public sealed class DeviceFactory : IDeviceFactory
                     {
                         backend = CameraBackend.Simulated;
                     }
+
+                    // 真实模式下不能把模拟相机伪装成真实设备；应当明确失败，由管理器回退到模拟并给出提示。
+                    if (mode == DeviceMode.Real && backend is CameraBackend.Generic or CameraBackend.Simulated)
+                    {
+                        return Result<IDevice>.Fail(
+                            $"相机 {configuration.Id} 未配置真实后端（当前为 {backend}）",
+                            "UNSUPPORTED_CAMERA_BACKEND");
+                    }
+
                     var result = _cameraFactory.Create(configuration, backend);
                     return result.IsSuccess && result.Value is not null
                         ? Result<IDevice>.Ok(result.Value, result.Message)
@@ -88,6 +97,15 @@ public sealed class DeviceFactory : IDeviceFactory
                     {
                         backend = MotionControllerBackend.Simulated;
                     }
+
+                    // 真实模式下不能把模拟运动控制器伪装成真实设备。
+                    if (mode == DeviceMode.Real && backend is MotionControllerBackend.Generic or MotionControllerBackend.Simulated)
+                    {
+                        return Result<IDevice>.Fail(
+                            $"运动控制器 {configuration.Id} 未配置真实后端（当前为 {backend}）",
+                            "UNSUPPORTED_MOTION_BACKEND");
+                    }
+
                     var result = _motionFactory.Create(configuration, backend);
                     return result.IsSuccess && result.Value is not null
                         ? Result<IDevice>.Ok(result.Value, result.Message)

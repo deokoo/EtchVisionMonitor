@@ -11,7 +11,7 @@ namespace AutomationFramework.Infrastructure.Communication;
 /// PLC 客户端公共基类：统一实现设备状态、事件、生命周期以及基于寄存器的数据读写组合逻辑。
 /// 派生类只需实现协议相关的核心读写原语，或重写具体的强类型读写方法。
 /// </summary>
-public abstract class PlcClientBase : IPlcClient
+public abstract class PlcClientBase : IPlcClient, IRuntimeModeDevice
 {
     private readonly IFrameworkLogger? _logger;
     private bool _disposed;
@@ -37,7 +37,19 @@ public abstract class PlcClientBase : IPlcClient
     public DeviceCategory Category { get; }
 
     /// <inheritdoc/>
-    public DeviceMode Mode { get; }
+    public DeviceMode Mode { get; private set; }
+
+    /// <summary>由工厂应用运行时模式覆盖，并通知界面刷新模式显示。</summary>
+    public void ApplyMode(DeviceMode mode)
+    {
+        if (Mode == mode)
+        {
+            return;
+        }
+
+        Mode = mode;
+        RaiseStatusChanged();
+    }
 
     /// <inheritdoc/>
     public DeviceState State { get; private set; } = DeviceState.Unknown;

@@ -439,21 +439,32 @@ public sealed partial class ShellViewTests
             Assert.All(registry.Devices, device => Assert.Equal(DeviceMode.Simulation, device.Mode));
             Assert.Equal(DeviceMode.Simulation, policy.GlobalMode);
 
-            // 单设备模式覆盖与清除。
+            // 单设备模式覆盖：相机没有真实后端，尝试切 Real 应明确回退且不留下虚假的 Real 覆盖。
             await NavigateAsync(host, "settings");
             var camera = Page<SettingsViewModel>(host).Devices.First(device => device.Id == "camera.sim");
             await camera.ToggleModeCommand.ExecuteAsync(DeviceMode.Real);
             await WaitUntilAsync(() => !manager.IsSwitching);
-            Assert.True(policy.Overrides.ContainsKey("camera.sim"));
+            Assert.False(policy.Overrides.ContainsKey("camera.sim"));
+            Assert.Equal(DeviceMode.Simulation, registry.Devices.Single(device => device.Id == "camera.sim").Mode);
+            Assert.Contains("未配置真实后端", host.Main.StatusText);
+            Assert.Equal(7, registry.Devices.Count);
+
+            // PLC 有真实驱动（离线只记警告），单设备覆盖与清除应生效。
+            await NavigateAsync(host, "settings");
+            var plc = Page<SettingsViewModel>(host).Devices.First(device => device.Id == "plc.sim");
+            await plc.ToggleModeCommand.ExecuteAsync(DeviceMode.Real);
+            await WaitUntilAsync(() => !manager.IsSwitching);
+            Assert.True(policy.Overrides.ContainsKey("plc.sim"));
+            Assert.Equal(DeviceMode.Real, registry.Devices.Single(device => device.Id == "plc.sim").Mode);
             Assert.Equal(7, registry.Devices.Count);
 
             await NavigateAsync(host, "settings");
-            var again = Page<SettingsViewModel>(host).Devices.First(device => device.Id == "camera.sim");
+            var again = Page<SettingsViewModel>(host).Devices.First(device => device.Id == "plc.sim");
             Assert.True(again.HasOverride);
             await again.ClearOverrideCommand.ExecuteAsync(null);
             await WaitUntilAsync(() => !manager.IsSwitching);
-            Assert.False(policy.Overrides.ContainsKey("camera.sim"));
-            Assert.Equal(DeviceMode.Simulation, policy.ResolveMode("camera.sim"));
+            Assert.False(policy.Overrides.ContainsKey("plc.sim"));
+            Assert.Equal(DeviceMode.Simulation, policy.ResolveMode("plc.sim"));
             Assert.Equal(7, registry.Devices.Count);
 
             AssertClean(host);
