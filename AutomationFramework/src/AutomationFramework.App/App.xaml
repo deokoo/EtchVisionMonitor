@@ -1,0 +1,9 @@
+<Application x:Class="AutomationFramework.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnMainWindowClose">
+    <!--
+        应用资源在 App.xaml.cs 中通过 AppResources.Create() 装配（WPF-UI 主题 → 控件库基础样式 →
+        应用主题画刷 → 页面样式 → 页面视图），与无界面视图测试共用同一套装配代码。
+    -->
+</Application>

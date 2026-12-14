@@ -1,0 +1,185 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:controls="clr-namespace:AutomationFramework.Controls.Controls;assembly=AutomationFramework.Controls"
+                    xmlns:l="clr-namespace:AutomationFramework.Controls.Localization;assembly=AutomationFramework.Controls"
+                    xmlns:conv="clr-namespace:AutomationFramework.Controls.Converters;assembly=AutomationFramework.Controls"
+                    xmlns:vm="clr-namespace:AutomationFramework.Presentation.ViewModels">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/AutomationFramework.Presentation;component/Themes/Styles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+
+    <!-- I/O 监控 / 工艺参数页面 -->
+
+    <!-- ===================== I/O 监控 ===================== -->
+    <DataTemplate DataType="{x:Type vm:IoViewModel}">
+        <Grid Style="{StaticResource PageFrame}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid>
+                <controls:PageHeader Title="{Binding Title}" Subtitle="{Binding Subtitle}" />
+                <ui:ProgressRing Style="{StaticResource BusyRing}" />
+            </Grid>
+
+            <Border Grid.Row="1" Style="{StaticResource ToolBar}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="4,0,8,0">
+                        <TextBlock Style="{StaticResource HeaderNote}" Text="{l:L Io.AnalogOutput}" Margin="0,0,8,0" />
+                        <controls:NumericValueBox Value="{Binding AnalogOutputValue}" Minimum="-100000" Maximum="100000" Increment="0.5" Decimals="2" MinWidth="150" Margin="0,0,8,0" />
+                        <ui:Button Style="{StaticResource MiniButton}" Content="{l:L Io.Write}" Command="{Binding WriteAnalogCommand}" Margin="0,0,0,8" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource HeaderNote}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,0,0,0" Text="{Binding SummaryText}" />
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Row="2" Style="{StaticResource SectionPanel}" Margin="0">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource CaptionText}" Text="{l:L Io.Tip}" />
+                        <TextBlock Style="{StaticResource SectionHeader}" Text="{l:L Io.Points}" Margin="0" />
+                    </DockPanel>
+                    <Grid>
+                        <TextBlock Text="{Binding ModuleName}" Margin="60,12">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource EmptyHint}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasModule}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <controls:IoMonitor ItemsSource="{Binding Values}" Columns="4" EmptyText="{l:L Io.NotConfigured}" />
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <ui:InfoBar Grid.Row="3" Style="{StaticResource MessageBar}" Title="{Binding Message}" Margin="0,12,0,0" />
+        </Grid>
+    </DataTemplate>
+
+    <!-- ===================== 工艺参数 ===================== -->
+    <DataTemplate DataType="{x:Type vm:ProcessViewModel}">
+        <Grid Style="{StaticResource PageFrame}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid>
+                <controls:PageHeader Title="{Binding Title}" Subtitle="{Binding Subtitle}" />
+                <ui:ProgressRing Style="{StaticResource BusyRing}" />
+            </Grid>
+
+            <Border Grid.Row="1" Style="{StaticResource ToolBar}">
+                <TextBlock Style="{StaticResource CaptionText}" Text="{l:L Process.Tip}" Margin="8,0,0,8" />
+            </Border>
+
+            <ScrollViewer Grid.Row="2" Style="{StaticResource PageScroll}" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!-- 子系统卡片 -->
+                    <Border Style="{StaticResource SectionPanel}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionHeader}" Text="{l:L Process.Subsystems}" />
+                            <TextBlock Style="{StaticResource EmptyHint}" Text="{l:L Process.NoSubsystems}" Margin="40"
+                                       Visibility="{Binding Subsystems, Converter={StaticResource ZeroToVisibility}}" />
+                            <ItemsControl ItemsSource="{Binding Subsystems}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Card}" Padding="12" Margin="0,0,8,8" Width="300">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Ellipse Width="10" Height="10" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                        <Ellipse.Style>
+                                                            <Style TargetType="Ellipse">
+                                                                <Setter Property="Fill" Value="{DynamicResource AppNeutralBrush}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                                                                        <Setter Property="Fill" Value="{DynamicResource AppSuccessBrush}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Ellipse.Style>
+                                                    </Ellipse>
+                                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource AppForegroundBrush}" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="18,4,0,8">
+                                                    <Border Style="{StaticResource ChipBorder}" Margin="0">
+                                                        <TextBlock Style="{StaticResource ChipText}" Text="{Binding TypeText}" />
+                                                    </Border>
+                                                    <TextBlock Style="{StaticResource CaptionText}" Text="{Binding StateText}" Margin="10,0,0,0" />
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <ui:Button Style="{StaticResource MiniButton}" Content="{l:L Common.Enable}" Command="{Binding EnableCommand}" />
+                                                    <ui:Button Style="{StaticResource MiniButton}" Content="{l:L Common.Disable}" Command="{Binding DisableCommand}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 参数卡片 -->
+                    <Border Style="{StaticResource SectionPanel}" Margin="0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionHeader}" Text="{l:L Process.Parameters}" />
+                            <ItemsControl ItemsSource="{Binding Parameters}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Card}" Padding="12" Margin="0,0,8,8" Width="270">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                           Foreground="{DynamicResource AppForegroundBrush}" />
+                                                <controls:ProcessGauge Margin="0,6,0,0" Padding="0" BorderThickness="0" Background="Transparent"
+                                                                        Value="{Binding Value}" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}"
+                                                                        Target="{Binding Target}" Unit="{Binding Unit}" ShowTarget="False" />
+                                                <TextBlock Style="{StaticResource CaptionText}" Margin="0,2,0,6">
+                                                    <Run Text="{l:L Process.SetpointLabel}" /><Run Text=" " /><Run Text="{Binding Target, StringFormat=F2}" Foreground="{DynamicResource AppWarningBrush}" /><Run Text=" " /><Run Text="{Binding Unit}" />
+                                                </TextBlock>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <controls:NumericValueBox Value="{Binding PendingTarget}" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}"
+                                                                              Increment="1" Decimals="2" Unit="{Binding Unit}" HorizontalAlignment="Stretch" />
+                                                    <ui:Button Grid.Column="1" Style="{StaticResource MiniButton}" Content="{l:L Common.Apply}" Margin="6,0,0,0"
+                                                               VerticalAlignment="Stretch" Command="{Binding ApplyCommand}" />
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <ui:InfoBar Grid.Row="3" Style="{StaticResource MessageBar}" Title="{Binding Message}" Margin="0,12,0,0" />
+        </Grid>
+    </DataTemplate>
+
+</ResourceDictionary>

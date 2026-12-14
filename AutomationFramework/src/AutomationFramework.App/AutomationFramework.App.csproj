@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon />
+    <Description>应用程序入口：启动、DI、全局异常、主题与语言</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AutomationFramework.Core\AutomationFramework.Core.csproj" />
+    <ProjectReference Include="..\AutomationFramework.Application\AutomationFramework.Application.csproj" />
+    <ProjectReference Include="..\AutomationFramework.Infrastructure\AutomationFramework.Infrastructure.csproj" />
+    <ProjectReference Include="..\AutomationFramework.Controls\AutomationFramework.Controls.csproj" />
+    <ProjectReference Include="..\AutomationFramework.Presentation\AutomationFramework.Presentation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="WPF-UI" />
+    <PackageReference Include="Serilog.Extensions.Logging" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

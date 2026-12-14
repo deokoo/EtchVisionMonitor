@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <Description>领域核心层：实体、接口、枚举，零外部依赖</Description>
+  </PropertyGroup>
+</Project>

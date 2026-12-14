@@ -1,0 +1,66 @@
+stateDiagram-v2
+    [*] --> NotInitialized: DeviceBase 构造
+
+    state "连接生命周期 (DeviceConnectionState)" as ConnLife {
+        NotInitialized --> Disconnected: InitializeAsync()
+        Disconnected --> Connecting: ConnectAsync()
+        Connecting --> Connected: 连接成功
+        Connecting --> Fault: 连接失败
+        Connected --> Disconnected: DisconnectAsync()
+        Fault --> Reconnecting: Reconnecting（预留）
+        Reconnecting --> Connected: 重连成功
+        Reconnecting --> Fault: 重连失败
+        Connected --> Connected: 幂等（已连接直接返回）
+        Disconnected --> Disconnected: 幂等（未连接直接返回）
+    }
+
+    state "运行生命周期 (DeviceState) · EquipmentStateMachine 合法迁移" as RunLife {
+        [*] --> Unknown
+        Unknown --> Idle: ConnectAllAsync()
+        Unknown --> Maintenance
+        Unknown --> Error
+        Idle --> Preparing
+        Idle --> Running: StartAllAsync()
+        Idle --> Maintenance
+        Idle --> Alarm
+        Idle --> Error
+        Idle --> EmergencyStop
+        Preparing --> Running
+        Preparing --> Idle
+        Preparing --> Error
+        Preparing --> EmergencyStop
+        Running --> Paused
+        Running --> Completed
+        Running --> Idle: StopAllAsync()
+        Running --> Alarm
+        Running --> Error
+        Running --> EmergencyStop
+        Paused --> Running
+        Paused --> Idle
+        Paused --> Error
+        Paused --> EmergencyStop
+        Completed --> Idle
+        Completed --> Preparing
+        Completed --> Maintenance
+        Completed --> Error
+        Alarm --> Idle
+        Alarm --> Maintenance
+        Alarm --> Error
+        Alarm --> EmergencyStop
+        Maintenance --> Idle
+        Maintenance --> Error
+        EmergencyStop --> Idle
+        EmergencyStop --> Maintenance
+        Error --> Idle
+        Error --> Maintenance
+    }
+
+    state "模式覆盖 (DeviceModePolicy)" as Mode {
+        Simulation --> Real: SetGlobalMode / SetDeviceMode
+        Real --> Simulation: 同上（触发 ModeChanged）
+    }
+
+    Connected --> RunLife: StartAsync(Running) / StopAsync(Idle)
+    RunLife --> Disconnected: DisposeAsync → StopAsync → DisconnectAsync
+    Mode --> ConnLife: DeviceFactory.CreateAsync 按解析模式实例化
+    RunLife --> [*]: DisposeAsync 完成

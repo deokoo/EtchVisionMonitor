@@ -1,0 +1,86 @@
+flowchart TB
+    subgraph APP["启动层 · AutomationFramework.App"]
+        AppX["App.xaml.cs<br/>OnStartup / 主窗口 / 主题应用"]
+        Registration["ServiceRegistration<br/>AddApplicationServices（DI 注册）"]
+        Appsettings["appsettings.json"]
+    end
+
+    subgraph PRES["表现层 · AutomationFramework.Presentation"]
+        MainVM["MainViewModel<br/>(导航/主题/语言/全局模式)"]
+        VMs["13 个 ViewModel（含 MainViewModel）<br/>Dashboard · DeviceMonitor · Camera · Motion · Io<br/>Process · Recipe · Alarm · Trend · SecsGem · E84 · Settings"]
+        Shell["Views/MainWindow.xaml<br/>FluentWindow + TitleBar + NavigationView"]
+        Views["Views/*.xaml<br/>DataTemplate 页面视图 · 零 code-behind"]
+        Themes["Themes/<br/>Dark.xaml · Light.xaml · IndustrialBlue.xaml · Styles.xaml"]
+    end
+
+    subgraph CTRL["控件层 · AutomationFramework.Controls"]
+        Ctrls["18 个自定义 Control<br/>DependencyProperty 驱动"]
+        Generic["Themes/Generic.xaml<br/>默认 ControlTemplate"]
+    end
+
+    subgraph APPL["应用层 · AutomationFramework.Application"]
+        EqCtl["EquipmentController<br/>设备批量生命周期编排"]
+        EqSM["EquipmentStateMachine<br/>合法状态迁移约束"]
+        Flow["FlowEngine + IScriptEngine<br/>(LuaScriptEngine)"]
+        AlarmSvc["AlarmService · RecipeService"]
+    end
+
+    subgraph CORE["领域核心层 · AutomationFramework.Core（零外部依赖）"]
+        Abst["Abstractions/<br/>IDevice · ICamera · IMotionController · IPlcClient<br/>IIoModule · IProcessSubsystem · ISecsGemHost · IE84Interface ..."]
+        Models["Models/ · Enums/ · Configuration/<br/>Results/Result · Services/ · Plugins/"]
+    end
+
+    subgraph INFRA["基础设施层 · AutomationFramework.Infrastructure"]
+        Dev["Devices/<br/>DeviceFactory · DeviceRegistry · DeviceModePolicy<br/>CameraBase · MotionControllerBase · E84InterfaceBase ..."]
+        Comm["Communication/<br/>PlcClientBase · Simulated/MTCP/RTU/S7/OPC UA/MC/FINS/Panasonic<br/>ChannelFactory · Serial/Tcp/Udp/SimulatedChannel"]
+        Data["Data/<br/>Sqlite* Store · DatabaseInitializer · SqliteStoreHelper"]
+        Svc["Services/<br/>EventBus · FrameworkLogger · ConfigurationLoader<br/>ThemeService · LocalizationService · PluginHost · UserSession"]
+    end
+
+    subgraph EXT["可扩展边界"]
+        Plugin["plugins/AutomationFramework.Plugins.Sample<br/>IPlugin · SampleDevice（反射加载）"]
+        Tests["tests/AutomationFramework.Tests<br/>xUnit 单元测试"]
+    end
+
+    %% 依赖方向（编译期 ProjectReference）
+    AppX --> PRES
+    AppX --> APPL
+    AppX --> INFRA
+    AppX --> CTRL
+    AppX --> CORE
+    PRES --> APPL
+    PRES --> CTRL
+    PRES --> CORE
+    CTRL --> CORE
+    APPL --> CORE
+    INFRA --> APPL
+    INFRA --> CORE
+    Plugin -.-> CORE
+    Plugin -.-> APPL
+    Tests -.-> CORE
+    Tests -.-> APPL
+    Tests -.-> INFRA
+
+    %% 运行时关键数据流
+    Appsettings -.->|ConfigurationLoader.Load| AppX
+    AppX -.->|ApplyTheme 替换资源字典| Themes
+    MainVM -.->|DataContext| Views
+    Views -.->|DataTemplate 绑定| VMs
+    VMs -.->|IDeviceRegistry / 业务服务| APPL
+    VMs -.->|DependencyProperty| Ctrls
+    EqCtl -.->|批量 Initialize/Connect/Start| Dev
+    AppX -.->|Discover/Load/Start| Plugin
+    Dev --> Comm
+    Dev --> Data
+    Svc -.->|实现| CORE
+    Data -.->|SQLite| DB[("automation.db")]
+    Svc -.->|Serilog| LOG[("logs/log-yyyyMMdd.txt")]
+    Plugin -.->|通过 IPluginContext 注册设备| Dev
+    Flow -.->|IScriptEngine| Lua["NLua"]
+
+    classDef core fill:#E8F0FA,stroke:#1565C0,color:#0B2545;
+    classDef infra fill:#E8F5E9,stroke:#2E7D32;
+    classDef ui fill:#F3E5F5,stroke:#6A1B9A;
+    class CORE core;
+    class INFRA infra;
+    class PRES,CTRL,APP ui;

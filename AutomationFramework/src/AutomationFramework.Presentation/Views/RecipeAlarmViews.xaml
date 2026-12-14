@@ -1,0 +1,153 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:controls="clr-namespace:AutomationFramework.Controls.Controls;assembly=AutomationFramework.Controls"
+                    xmlns:l="clr-namespace:AutomationFramework.Controls.Localization;assembly=AutomationFramework.Controls"
+                    xmlns:conv="clr-namespace:AutomationFramework.Controls.Converters;assembly=AutomationFramework.Controls"
+                    xmlns:vm="clr-namespace:AutomationFramework.Presentation.ViewModels">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/AutomationFramework.Presentation;component/Themes/Styles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+
+    <!-- 配方管理 / 报警中心页面（报警徽标样式见 Themes/Styles.xaml） -->
+
+    <!-- ===================== 配方管理 ===================== -->
+    <DataTemplate DataType="{x:Type vm:RecipeViewModel}">
+        <Grid Style="{StaticResource PageFrame}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid>
+                <controls:PageHeader Title="{Binding Title}" Subtitle="{Binding Subtitle}" />
+                <ui:ProgressRing Style="{StaticResource BusyRing}" />
+            </Grid>
+
+            <Border Grid.Row="1" Style="{StaticResource ToolBar}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Right" Style="{StaticResource ChipBorder}" HorizontalAlignment="Left" Margin="0,0,8,0">
+                        <TextBlock Style="{StaticResource ChipText}">
+                            <Run Text="{l:L Recipe.ActiveRecipe}" /><Run Text="：" /><Run Text="{Binding ActiveRecipeName}" />
+                        </TextBlock>
+                    </Border>
+                    <TextBlock Style="{StaticResource CaptionText}" Text="{l:L Recipe.NewHint}" Margin="8,0,0,8" />
+                </DockPanel>
+            </Border>
+
+            <controls:RecipeEditor Grid.Row="2"
+                                    ItemsSource="{Binding Recipes}"
+                                    SelectedRecipe="{Binding SelectedRecipe, Mode=TwoWay}"
+                                    EditName="{Binding Edit.Name, Mode=TwoWay}"
+                                    EditVersion="{Binding Edit.Version, Mode=TwoWay}"
+                                    StatusText="{Binding Edit.StatusText}"
+                                    Parameters="{Binding Edit.Parameters}"
+                                    Steps="{Binding Edit.Steps}"
+                                    NewCommand="{Binding NewCommand}"
+                                    SaveCommand="{Binding SaveCommand}"
+                                    ActivateCommand="{Binding ActivateRecipeCommand}"
+                                    DeleteCommand="{Binding DeleteCommand}" />
+
+            <ui:InfoBar Grid.Row="3" Style="{StaticResource MessageBar}" Title="{Binding Message}" Margin="0,12,0,0" />
+        </Grid>
+    </DataTemplate>
+
+    <!-- ===================== 报警中心 ===================== -->
+    <DataTemplate DataType="{x:Type vm:AlarmViewModel}">
+        <Grid Style="{StaticResource PageFrame}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid>
+                <controls:PageHeader Title="{Binding Title}" Subtitle="{Binding Subtitle}" />
+                <ui:ProgressRing Style="{StaticResource BusyRing}" />
+            </Grid>
+
+            <Border Grid.Row="1" Style="{StaticResource ToolBar}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource HeaderNote}" VerticalAlignment="Top" Margin="4,0,8,0" Text="{Binding SummaryText}" />
+                    <WrapPanel>
+                        <ToggleButton Style="{StaticResource ChoiceToggle}" Content="{l:L Alarm.ShowHistory}" IsChecked="{Binding ShowHistory, Mode=TwoWay}" />
+                        <ui:Button Style="{StaticResource ActionButton}" Content="{l:L Alarm.Acknowledge}" Command="{Binding AcknowledgeCommand}" />
+                        <ui:Button Style="{StaticResource ActionButton}" Content="{l:L Alarm.AcknowledgeAll}" Command="{Binding AcknowledgeAllCommand}" />
+                        <ui:Button Style="{StaticResource DangerActionButton}" Content="{l:L Alarm.Clear}" Command="{Binding ClearCommand}" />
+                        <ui:Button Style="{StaticResource MiniButton}" Content="{l:L Alarm.RaiseWarning}" Command="{Binding RaiseDemoCommand}" CommandParameter="Warning" />
+                        <ui:Button Style="{StaticResource DangerMiniButton}" Content="{l:L Alarm.RaiseCritical}" Command="{Binding RaiseDemoCommand}" CommandParameter="Critical" />
+                    </WrapPanel>
+                </DockPanel>
+            </Border>
+
+            <UniformGrid Grid.Row="2" Columns="3" Margin="0,0,0,12">
+                <controls:StatTile Label="{l:L Alarm.Active}" Value="{Binding ActiveCountText}" Glyph="&#xE7BA;" AccentBrush="{DynamicResource AppWarningBrush}" Margin="0,0,6,0" />
+                <controls:StatTile Label="{l:L Alarm.Critical}" Value="{Binding CriticalCountText}" Glyph="&#xE88F;" AccentBrush="{DynamicResource AppDangerBrush}" Margin="6,0" />
+                <controls:StatTile Label="{l:L Alarm.WarningCount}" Value="{Binding WarningCountText}" Glyph="&#xE7BA;" AccentBrush="{DynamicResource AppWarningBrush}" Margin="6,0,0,0" />
+            </UniformGrid>
+
+            <!-- 报警列表：表头与行共用 SharedSizeGroup 列宽 -->
+            <Grid Grid.Row="3" Grid.IsSharedSizeScope="True">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Background="{DynamicResource AppSurfaceBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="8,8,0,0" Padding="4,7">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="AlarmTime" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="AlarmLevel" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="AlarmState" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="AlarmSource" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource ColumnHeader}" Text="{l:L Alarm.Time}" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource ColumnHeader}" Text="{l:L Alarm.Level}" />
+                        <TextBlock Grid.Column="2" Style="{StaticResource ColumnHeader}" Text="{l:L Alarm.State}" />
+                        <TextBlock Grid.Column="3" Style="{StaticResource ColumnHeader}" Text="{l:L Alarm.Message}" />
+                        <TextBlock Grid.Column="4" Style="{StaticResource ColumnHeader}" Text="{l:L Alarm.Code}" />
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1">
+                    <TextBlock Style="{StaticResource EmptyHint}" Text="{l:L Alarm.EmptyHint}" Margin="24"
+                               Visibility="{Binding Alarms, Converter={StaticResource ZeroToVisibility}}" />
+                    <ListBox ItemsSource="{Binding Alarms}" SelectedItem="{Binding SelectedAlarm}" Style="{StaticResource LogList}"
+                             VirtualizingPanel.IsVirtualizing="False" Margin="0,8,0,0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="AlarmTime" />
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="AlarmLevel" />
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="AlarmState" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="AlarmSource" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CellMonoText}" Text="{Binding TimeText}" />
+                                    <Border Grid.Column="1" Style="{StaticResource AlarmLevelChip}">
+                                        <TextBlock Style="{StaticResource AlarmLevelText}" />
+                                    </Border>
+                                    <TextBlock Grid.Column="2" Style="{StaticResource CellText}" Text="{Binding StateText}" />
+                                    <StackPanel Grid.Column="3" Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource CellText}" Text="{Binding Message}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="4" Style="{StaticResource CellMonoText}" Text="{Binding Code}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Grid>
+
+            <ui:InfoBar Grid.Row="4" Style="{StaticResource MessageBar}" Title="{Binding Message}" Margin="0,12,0,0" />
+        </Grid>
+    </DataTemplate>
+
+</ResourceDictionary>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>示例插件：演示插件化设备驱动接入</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AutomationFramework.Core\AutomationFramework.Core.csproj" />
+    <ProjectReference Include="..\..\src\AutomationFramework.Application\AutomationFramework.Application.csproj" />
+  </ItemGroup>
+</Project>

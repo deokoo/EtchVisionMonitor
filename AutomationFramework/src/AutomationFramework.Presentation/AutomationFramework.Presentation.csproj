@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <Description>表现层：View + ViewModel，零后台代码</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AutomationFramework.Core\AutomationFramework.Core.csproj" />
+    <ProjectReference Include="..\AutomationFramework.Application\AutomationFramework.Application.csproj" />
+    <ProjectReference Include="..\AutomationFramework.Controls\AutomationFramework.Controls.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" />
+    <PackageReference Include="WPF-UI" />
+  </ItemGroup>
+</Project>

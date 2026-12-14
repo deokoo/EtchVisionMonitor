@@ -1,0 +1,58 @@
+flowchart TD
+    Start([App.OnStartup]) --> LoadCfg["ConfigurationLoader.Load('appsettings.json')"]
+    LoadCfg --> ReadPlugins["读取 AppConfiguration.Plugins[]<br/>(Id / Enabled / AssemblyPath / TypeName / Settings)"]
+    ReadPlugins --> GetHost["GetRequiredService&lt;IPluginHost&gt;()<br/>= PluginHost"]
+    GetHost --> LoadCall["pluginHost.LoadAsync()"]
+    LoadCall --> Disc{"_discovered ?"}
+    Disc -- 否 --> Discover["DiscoverAsync()"]
+    Disc -- 是 --> InitLoop
+
+    Discover --> Clear["清空 _descriptors/_plugins/<br/>_initialized/_assemblies"]
+    Clear --> Iter{"遍历 Plugins[]"}
+    Iter -- Enabled=false / 无 AssemblyPath --> IterNext["记录 error，跳过"]
+    Iter -- 有效 --> FullPath["Path.GetFullPath<br/>(相对路径基于 AppContext.BaseDirectory)"]
+    FullPath --> Exists{"文件存在?"}
+    Exists -- 否 --> IterNext
+    Exists -- 是 --> LoadAsm["Assembly.LoadFrom(fullPath)<br/>缓存到 _assemblies"]
+    LoadAsm --> FindType["FindPluginTypes:<br/>TypeName 指定则 GetType 精确匹配<br/>否则扫描 IPlugin 非抽象实现类"]
+    FindType --> Found{"找到类型?"}
+    Found -- 否 --> IterNext
+    Found -- 是 --> Create["Activator.CreateInstance(type) as IPlugin"]
+    Create --> InstanceOk{"实例非空?"}
+    InstanceOk -- 否 --> IterNext
+    InstanceOk -- 是 --> Descriptor["构造 PluginDescriptor<br/>(Id/Name/Version/Author/Dependencies)<br/>State=Discovered"]
+    Descriptor --> Register["_descriptors.TryAdd(id)<br/>_plugins[id]=plugin"]
+    Register --> Event1["PluginStateChanged 事件"]
+    Event1 --> IterNext
+    IterNext --> Iter
+    Iter -- 完成 --> SetDiscovered["_discovered=true<br/>返回 Discover 结果"]
+
+    SetDiscovered --> InitLoop{"遍历 SnapshotPlugins()"}
+    InitLoop -- 已初始化 --> InitLoop
+    InitLoop -- 未初始化 --> Initialize["plugin.InitializeAsync(_context, ct)"]
+    Initialize --> InitOk{"成功?"}
+    InitOk -- 是 --> MarkInit["MarkInitialized(id)<br/>UpdateState(Initialized)"]
+    InitOk -- 否 --> Failed1["UpdateState(Failed)<br/>记录错误"]
+    MarkInit --> InitLoop
+    Failed1 --> InitLoop
+    InitLoop -- 完成 --> LoadResult["LoadAsync 返回 Result<br/>(有错误则 PLUGIN_INIT_FAILED)"]
+
+    LoadResult --> StartCall["pluginHost.StartAsync()"]
+    StartCall --> EnsureLoaded["再次 LoadAsync（幂等，已初始化跳过）"]
+    EnsureLoaded --> StartLoop{"遍历 SnapshotPlugins()"}
+    StartLoop -- 未初始化 --> StartLoop
+    StartLoop -- 已初始化 --> Start["plugin.StartAsync(ct)"]
+    Start --> StartOk{"成功?"}
+    StartOk -- 是 --> Running["UpdateState(Running)"]
+    StartOk -- 否 --> Failed2["UpdateState(Failed)"]
+    Running --> StartLoop
+    Failed2 --> StartLoop
+    StartLoop -- 完成 --> MainWindow["加载 Views/MainWindow.xaml<br/>绑定 MainViewModel<br/>MainWindow.Show()"]
+
+    MainWindow --> OnExit([App.OnExit])
+    OnExit --> StopCall["pluginHost.StopAsync()"]
+    StopCall --> StopLoop["对已初始化插件调用 StopAsync<br/>UpdateState(Stopped)"]
+    StopLoop --> EqShutdown["EquipmentController.ShutdownAsync()"]
+    EqShutdown --> End([退出])
+
+    Context["IPluginContext<br/>Services / Logger / EventBus / Devices / Settings"] -.->|注入 InitializeAsync| Initialize

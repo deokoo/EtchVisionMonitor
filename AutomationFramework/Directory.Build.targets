@@ -1,0 +1,3 @@
+<Project>
+  <!-- 非 WPF 项目关闭 WPF 相关引用，避免 Core/Infrastructure 被强制引入 WPF -->
+</Project>

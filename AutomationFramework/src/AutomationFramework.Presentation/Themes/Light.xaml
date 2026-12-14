@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- 浅色主题画刷（框架自定义控件与页面统一通过 DynamicResource 引用） -->
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FFF5F7FA" />
+    <SolidColorBrush x:Key="AppSurfaceBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="AppForegroundBrush" Color="#FF1F2937" />
+    <SolidColorBrush x:Key="AppMutedForegroundBrush" Color="#FF6B7280" />
+    <SolidColorBrush x:Key="AppAccentBrush" Color="#FF2563EB" />
+    <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#FFE8EFFD" />
+    <SolidColorBrush x:Key="AppOnAccentBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="AppBorderBrush" Color="#FFE3E7EE" />
+    <SolidColorBrush x:Key="AppControlBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="AppHoverBrush" Color="#FFF0F3F8" />
+
+    <SolidColorBrush x:Key="AppSuccessBrush" Color="#FF16A34A" />
+    <SolidColorBrush x:Key="AppSuccessSoftBrush" Color="#FFE7F6EC" />
+    <SolidColorBrush x:Key="AppWarningBrush" Color="#FFD97706" />
+    <SolidColorBrush x:Key="AppWarningSoftBrush" Color="#FFFEF3E2" />
+    <SolidColorBrush x:Key="AppDangerBrush" Color="#FFDC2626" />
+    <SolidColorBrush x:Key="AppDangerSoftBrush" Color="#FFFDECEC" />
+    <SolidColorBrush x:Key="AppInfoBrush" Color="#FF0891B2" />
+    <SolidColorBrush x:Key="AppInfoSoftBrush" Color="#FFE0F7FB" />
+    <SolidColorBrush x:Key="AppNeutralBrush" Color="#FF9CA3AF" />
+
+</ResourceDictionary>

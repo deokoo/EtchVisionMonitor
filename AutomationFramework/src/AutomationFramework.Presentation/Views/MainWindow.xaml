@@ -1,0 +1,203 @@
+<ui:FluentWindow xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:controls="clr-namespace:AutomationFramework.Controls.Controls;assembly=AutomationFramework.Controls"
+                 xmlns:l="clr-namespace:AutomationFramework.Controls.Localization;assembly=AutomationFramework.Controls"
+                 xmlns:conv="clr-namespace:AutomationFramework.Controls.Converters;assembly=AutomationFramework.Controls"
+                 Name="ShellWindow"
+                 Title="{l:L App.Title}"
+                 ExtendsContentIntoTitleBar="True"
+                 Width="1540"
+                 Height="960"
+                 MinWidth="1180"
+                 MinHeight="720"
+                 WindowStartupLocation="CenterScreen"
+                 SnapsToDevicePixels="True"
+                 UseLayoutRounding="True">
+
+    <!-- 主窗口外壳：纯 XAML 声明，无 x:Class / 无后台代码，由 App 通过 LoadComponent 加载并赋 DataContext -->
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar x:Name="AppTitleBar"
+                     Grid.Row="0"
+                     Title="{l:L App.Title}"
+                     ShowMinimize="True"
+                     ShowMaximize="True"
+                     ShowClose="True"
+                     CanMaximize="True"
+                     ForceShutdown="True">
+            <ui:TitleBar.TrailingContent>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+                    <controls:ThemeSwitcher SelectedTheme="{Binding CurrentTheme}"
+                                            SelectionChangedCommand="{Binding ChangeThemeCommand}"
+                                            Margin="0,0,8,0" />
+                    <controls:LanguageSwitcher SelectedLanguage="{Binding CurrentLanguage}"
+                                              SelectionChangedCommand="{Binding ChangeLanguageCommand}"
+                                              Margin="0,0,8,0" />
+                    <controls:SimRealToggle Mode="{Binding GlobalMode}"
+                                            ModeChangedCommand="{Binding ChangeGlobalModeCommand}"
+                                            IsInteractive="{Binding CanSwitchMode}"
+                                            Label="{l:L Mode.Global}"
+                                            SimulationLabel="{l:L DeviceMode.Simulation}"
+                                            RealLabel="{l:L DeviceMode.Real}"
+                                            ToolTip="{l:L Mode.GlobalTip}" />
+                </StackPanel>
+            </ui:TitleBar.TrailingContent>
+        </ui:TitleBar>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <ui:NavigationView x:Name="RootNavigation"
+                               Grid.Column="0"
+                               PaneDisplayMode="Left"
+                               IsPaneOpen="True"
+                               IsPaneVisible="True"
+                               IsPaneToggleVisible="False"
+                               IsBackButtonVisible="Collapsed"
+                               OpenPaneLength="250"
+                               CompactPaneLength="250"
+                               PaneTitle="{l:L Nav.Title}">
+                <ui:NavigationView.MenuItems>
+                    <ui:NavigationViewItem Content="{l:L Nav.Dashboard}" Icon="{ui:SymbolIcon DataUsage24}"
+                                          IsActive="{Binding CurrentKey, Converter={StaticResource IsEqual}, ConverterParameter=dashboard}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="Click">
+                                <i:InvokeCommandAction Command="{Binding DataContext.NavigateCommand, ElementName=ShellWindow}" CommandParameter="dashboard" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </ui:NavigationViewItem>
+                    <ui:NavigationViewItem Content="{l:L Nav.Devices}" Icon="{ui:SymbolIcon HardDrive24}"
+                                          IsActive="{Binding CurrentKey, Converter={StaticResource IsEqual}, ConverterParameter=devices}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="Click">
+                                <i:InvokeCommandAction Command="{Binding DataContext.NavigateCommand, ElementName=ShellWindow}" CommandParameter="devices" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </ui:NavigationViewItem>
+                    <ui:NavigationViewItem Content="{l:L Nav.Camera}" Icon="{ui:SymbolIcon CameraAdd24}"
+                                          IsActive="{Binding CurrentKey, Converter={StaticResource IsEqual}, ConverterParameter=camera}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="Click">
+                                <i:InvokeCommandAction Command="{Binding DataContext.NavigateCommand, ElementName=ShellWindow}" CommandParameter="camera" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </ui:NavigationViewItem>
+                    <ui:NavigationViewItem Content="{l:L Nav.Motion}" Icon="{ui:SymbolIcon ArrowSort24}"
+                                          IsActive="{Binding CurrentKey, Converter={StaticResource IsEqual}, ConverterParameter=motion}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="Click">
+                                <i:InvokeCommandAction Command="{Binding DataContext.NavigateCommand, ElementName=ShellWindow}" CommandParameter="motion" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </ui:NavigationViewItem>
+                    <ui:NavigationViewItem Content="{l:L Nav.Io}" Icon="{ui:SymbolIcon UsbPlug24}"
+                                          IsActive="{Binding CurrentKey, Converter={StaticResource IsEqual}, ConverterParameter=io}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="Click">
+                                <i:InvokeCommandAction Command="{Binding DataContext.NavigateCommand, ElementName=ShellWindow}" CommandParameter="io" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </ui:NavigationViewItem>
+                    <ui:NavigationViewItem Content="{l:L Nav.Process}" Icon="{ui:SymbolIcon Gauge24}"
+                                          IsActive="{Binding CurrentKey, Converter={StaticResource IsEqual}, ConverterParameter=process}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="Click">
+                                <i:InvokeCommandAction Command="{Binding DataContext.NavigateCommand, ElementName=ShellWindow}" CommandParameter="process" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </ui:NavigationViewItem>
+                    <ui:NavigationViewItem Content="{l:L Nav.Recipe}" Icon="{ui:SymbolIcon ClipboardTask24}"
+                                          IsActive="{Binding CurrentKey, Converter={StaticResource IsEqual}, ConverterParameter=recipe}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="Click">
+                                <i:InvokeCommandAction Command="{Binding DataContext.NavigateCommand, ElementName=ShellWindow}" CommandParameter="recipe" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </ui:NavigationViewItem>
+                    <ui:NavigationViewItem Content="{l:L Nav.Alarm}" Icon="{ui:SymbolIcon AlertUrgent24}"
+                                          IsActive="{Binding CurrentKey, Converter={StaticResource IsEqual}, ConverterParameter=alarm}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="Click">
+                                <i:InvokeCommandAction Command="{Binding DataContext.NavigateCommand, ElementName=ShellWindow}" CommandParameter="alarm" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </ui:NavigationViewItem>
+                    <ui:NavigationViewItem Content="{l:L Nav.Trend}" Icon="{ui:SymbolIcon DataLine24}"
+                                          IsActive="{Binding CurrentKey, Converter={StaticResource IsEqual}, ConverterParameter=trend}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="Click">
+                                <i:InvokeCommandAction Command="{Binding DataContext.NavigateCommand, ElementName=ShellWindow}" CommandParameter="trend" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </ui:NavigationViewItem>
+                    <ui:NavigationViewItem Content="{l:L Nav.Secs}" Icon="{ui:SymbolIcon NetworkCheck24}"
+                                          IsActive="{Binding CurrentKey, Converter={StaticResource IsEqual}, ConverterParameter=secs}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="Click">
+                                <i:InvokeCommandAction Command="{Binding DataContext.NavigateCommand, ElementName=ShellWindow}" CommandParameter="secs" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </ui:NavigationViewItem>
+                    <ui:NavigationViewItem Content="{l:L Nav.E84}" Icon="{ui:SymbolIcon ArrowUpload24}"
+                                          IsActive="{Binding CurrentKey, Converter={StaticResource IsEqual}, ConverterParameter=e84}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="Click">
+                                <i:InvokeCommandAction Command="{Binding DataContext.NavigateCommand, ElementName=ShellWindow}" CommandParameter="e84" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </ui:NavigationViewItem>
+                </ui:NavigationView.MenuItems>
+                <ui:NavigationView.FooterMenuItems>
+                    <ui:NavigationViewItemSeparator />
+                    <ui:NavigationViewItem Content="{l:L Nav.Settings}" Icon="{ui:SymbolIcon DataUsageSettings24}"
+                                          IsActive="{Binding CurrentKey, Converter={StaticResource IsEqual}, ConverterParameter=settings}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="Click">
+                                <i:InvokeCommandAction Command="{Binding DataContext.NavigateCommand, ElementName=ShellWindow}" CommandParameter="settings" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </ui:NavigationViewItem>
+                </ui:NavigationView.FooterMenuItems>
+            </ui:NavigationView>
+
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <controls:AlarmBanner Grid.Row="0"
+                                      Margin="16,12,16,0"
+                                      Alarm="{Binding PrimaryAlarm}"
+                                      Alarms="{Binding ActiveAlarms}"
+                                      SummaryText="{Binding AlarmSummaryText}"
+                                      AcknowledgeCommand="{Binding AcknowledgeAlarmCommand}"
+                                      ClearCommand="{Binding ClearAlarmCommand}" />
+
+                <ContentControl Grid.Row="1"
+                                Content="{Binding CurrentViewModel}"
+                                Focusable="False" />
+            </Grid>
+        </Grid>
+
+        <controls:StatusBarPanel Grid.Row="2"
+                                 StatusText="{Binding StatusText}"
+                                 ConnectionState="{Binding ConnectionState}"
+                                 Mode="{Binding GlobalMode}"
+                                 Theme="{Binding CurrentTheme}"
+                                 UiLanguage="{Binding CurrentLanguage}"
+                                 UserName="{Binding UserName}"
+                                 ClockText="{Binding ClockText}" />
+    </Grid>
+</ui:FluentWindow>

@@ -6,6 +6,8 @@ obj/
 # 运行/日志
 SdkLog/
 *.log
+logs/
+*.db
 
 # 打包产物
 *.zip
